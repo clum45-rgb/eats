@@ -1,4 +1,4 @@
-import { addIngredient, deleteIngredient, getIngredients } from "../actions/inventory";
+import { addIngredient, deleteIngredient, getIngredients } from "../../actions/inventory";
 
 export default async function InventoryPage() {
     const ingredients = await getIngredients();

@@ -7,11 +7,13 @@ export default function Home() {
 
       <p>Scan your fridge and discover what you can make.</p>
 
-      <Link href="/scan">Scan Fridge</Link>
+      <Link href="/pages/scan">Scan Fridge</Link>
 
-      <Link href="/inventory">View Inventory</Link>
+      <Link href="/pages/inventory">View Inventory</Link>
 
-      <Link href="/recipes">Find Recipes</Link>
+      <Link href="/pages/recipes">Find Recipes</Link>
+
+      <Link href="/pages/signup">Signup</Link>
     </main>
   );
 }
