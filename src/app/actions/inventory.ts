@@ -43,3 +43,10 @@ export async function deleteIngredient(id: string) {
     }
 }
 
+export async function updateIngredient(id: string, name: string, quantity: number, unit: string) {
+    const { error } = await supabase.from("inventory_items").update({ name, quantity, unit }).eq("id", id);
+
+    if (error) {
+        console.error(error);
+    }
+}
