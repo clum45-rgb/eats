@@ -2,11 +2,22 @@
 
 import { supabase } from "@/lib/supabase";
 
-export async function addIngredient(formData: FormData) {
+export async function addIngredient(
+    formData: FormData
+) {
     const name = formData.get("name");
-    if (!name) return;
+    const quantity = formData.get("quantity");
+    const unit = formData.get("unit");
 
-    const { error } = await supabase.from("inventory_items").insert({ name, });
+    const { error } = await supabase
+        .from("inventory_items")
+        .insert([
+            {
+                name,
+                quantity,
+                unit,
+            },
+        ]);
 
     if (error) {
         console.error(error);

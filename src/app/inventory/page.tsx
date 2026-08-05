@@ -9,24 +9,27 @@ export default async function InventoryPage() {
       </h1>
 
       <form action={addIngredient}>
+        <input name="name" placeholder="Eggs" />
+
         <input
-          name="name"
-          placeholder="Eggs"
-          className="rounded border p-2"
+            name="quantity"
+            placeholder="12"
         />
 
-        <button
-          type="submit"
-          className="ml-2 rounded bg-black px-4 py-2 text-white"
-        >
-          Add
+        <input
+            name="unit"
+            placeholder="count"
+        />
+
+        <button type="submit">
+            Add
         </button>
-      </form>
+    </form>
 
       <div className="mt-6">
         {ingredients.map((ingredient) => (
           <p key={ingredient.id}>
-            {ingredient.name}
+            {ingredient.name} {ingredient.quantity} {ingredient.unit}
           </p>
         ))}
       </div>
