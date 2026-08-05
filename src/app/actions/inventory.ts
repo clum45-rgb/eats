@@ -34,3 +34,12 @@ export async function getIngredients() {
 
     return data;
 }
+
+export async function deleteIngredient(id: string) {
+    const { error } = await supabase.from("inventory_items").delete().eq("id", id);
+
+    if (error) {
+        console.error(error);
+    }
+}
+

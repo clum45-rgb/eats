@@ -1,4 +1,4 @@
-import { addIngredient, getIngredients } from "../actions/inventory";
+import { addIngredient, deleteIngredient, getIngredients } from "../actions/inventory";
 
 export default async function InventoryPage() {
     const ingredients = await getIngredients();
@@ -28,9 +28,22 @@ export default async function InventoryPage() {
 
       <div className="mt-6">
         {ingredients.map((ingredient) => (
-          <p key={ingredient.id}>
-            {ingredient.name} {ingredient.quantity} {ingredient.unit}
-          </p>
+          <div key={ingredient.id} className="flex items-center gap-3">
+            <p>
+              {ingredient.name} {ingredient.quantity} {ingredient.unit}
+            </p>
+
+            <form
+              action={async () => {
+                "use server";
+                await deleteIngredient(ingredient.id);
+              }}
+            >
+              <button type="submit" className="text-red-600">
+                Delete
+              </button>
+            </form>
+          </div>
         ))}
       </div>
     </main>
