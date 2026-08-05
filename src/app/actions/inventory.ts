@@ -12,3 +12,14 @@ export async function addIngredient(formData: FormData) {
         console.error(error);
     }
 }
+
+export async function getIngredients() {
+    const { data, error } = await supabase.from("inventory_items").select("*");
+
+    if (error) {
+        console.error(error);
+        return [];
+    }
+
+    return data;
+}

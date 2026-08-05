@@ -1,6 +1,7 @@
-import { addIngredient } from "../actions/inventory";
+import { addIngredient, getIngredients } from "../actions/inventory";
 
-export default function InventoryPage() {
+export default async function InventoryPage() {
+    const ingredients = await getIngredients();
   return (
     <main className="p-10">
       <h1 className="mb-4 text-3xl font-bold">
@@ -21,6 +22,14 @@ export default function InventoryPage() {
           Add
         </button>
       </form>
+
+      <div className="mt-6">
+        {ingredients.map((ingredient) => (
+          <p key={ingredient.id}>
+            {ingredient.name}
+          </p>
+        ))}
+      </div>
     </main>
   );
 }
