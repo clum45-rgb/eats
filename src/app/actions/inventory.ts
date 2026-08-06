@@ -8,11 +8,20 @@ export async function addIngredient(formData: FormData) {
   const unit = formData.get("unit");
 
   const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
+  if (!user) {
+    return;
+  }
+
   const { error } = await supabase.from("inventory_items").insert([
     {
       name,
       quantity,
       unit,
+      user_id: user.id,
     },
   ]);
 
@@ -23,7 +32,18 @@ export async function addIngredient(formData: FormData) {
 
 export async function getIngredients() {
   const supabase = await createClient();
-  const { data, error } = await supabase.from("inventory_items").select("*");
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
+  if (!user) {
+    return [];
+  }
+
+  const { data, error } = await supabase
+    .from("inventory_items")
+    .select("*")
+    .eq("user_id", user.id);
 
   if (error) {
     console.error(error);
