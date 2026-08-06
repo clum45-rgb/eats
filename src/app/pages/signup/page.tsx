@@ -1,43 +1,34 @@
-"use client";
-
-import { createClient } from "@/lib/supabase/client";
-import { useState } from "react";
+import { signUp } from "@/app/actions/auth";
 
 export default function SignupPage() {
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-  const supabase = createClient();
+    return (
+        <main className="p-10">
+            <h1 className="mb-4 text-3xl font-bold">
+                Create Account
+            </h1>
 
-  async function handleSignup() {
-    const { data, error } = await supabase.auth.signUp({
-      email,
-      password,
-    });
+            <form action={signUp} className="flex flex-col gap-3">
+                <input
+                    name="email"
+                    type="email"
+                    placeholder="Email"
+                    className="rounded border p-2"
+                />
 
-    if (error) {
-      console.error(error);
-      return;
-    }
+                <input
+                    name="password"
+                    type="password"
+                    placeholder="Password"
+                    className="rounded border p-2"
+                />
 
-    console.log("Account created successfully", data);
-  }
-
-  return (
-    <div>
-      <h1>Signup</h1>
-      <input
-        type="email"
-        placeholder="Email"
-        value={email}
-        onChange={(e) => setEmail(e.target.value)}
-      />
-      <input
-        type="password"
-        placeholder="Password"
-        value={password}
-        onChange={(e) => setPassword(e.target.value)}
-      />
-      <button onClick={handleSignup}>Signup</button>
-    </div>
-  );
+                <button
+                    type="submit"
+                    className="rounded bg-black p-2 text-white"
+                >
+                    Sign Up
+                </button>
+            </form>
+        </main>
+    );
 }
