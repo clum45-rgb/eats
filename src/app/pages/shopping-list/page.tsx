@@ -18,7 +18,7 @@ export default async function ShoppingListPage() {
       ) : (
         <ul>
           {shoppingList.map((item) => (
-            <li key={item.id}>{item.ingredient}</li>
+            <li key={item.id}>{item.ingredient_name}</li>
           ))}
         </ul>
       )}

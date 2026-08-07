@@ -2,17 +2,19 @@
 
 import { addToShoppingList } from "@/app/actions/shopping-list";
 
+
 type Ingredient = {
   ingredient_name: string;
-  quantity?: number;
   unit?: string;
 };
 
 type Props = {
   ingredients: Ingredient[];
+  quantity?: number;
 };
 
-export default function AddToShoppingListButton({ ingredients }: Props) {
+export default async function AddToShoppingListButton({ ingredients }: Props) {
+    
   async function handleClick() {
     for (const ingredient of ingredients) {
       await addToShoppingList(ingredient.ingredient_name);

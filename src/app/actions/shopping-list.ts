@@ -14,7 +14,7 @@ export async function addToShoppingList(ingredient: string) {
 
   const { error } = await supabase
     .from("shopping_list")
-    .insert({ ingredient, user_id: user.id });
+    .insert({ ingredient_name: ingredient, user_id: user.id });
 
   if (error) {
     console.error(error);
