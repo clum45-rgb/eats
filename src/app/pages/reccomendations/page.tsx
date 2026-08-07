@@ -37,11 +37,11 @@ export default async function RecommendationsPage() {
             <p className="text-sm text-gray-500">{match.description}</p>
             <div className="text-sm text-green-500">
               <h3 className="text-lg font-bold">Matched</h3>
-              {match.matched.map((ingredient: { ingredient_name: string }) => ingredient.ingredient_name).join(", ")}
+              {match.matched.map((ingredient: { ingredient_name: string, quantity: number }) => ingredient.ingredient_name).join(", ")}
             </div>
             <div className="text-sm text-red-500">
               <h3 className="text-lg font-bold">Missing</h3>
-              {match.missing.map((ingredient: { ingredient_name: string }) => ingredient.ingredient_name).join(", ")}
+              {match.missing.map((ingredient: { ingredient_name: string, quantity: number }) => ingredient.ingredient_name).join(", ")}
             </div>
             <p className="text-sm text-blue-500">Score: {match.score}</p>
           </div>
