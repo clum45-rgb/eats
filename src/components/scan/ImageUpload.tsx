@@ -2,7 +2,7 @@
 
 import { createClient } from "@/lib/supabase/client";
 import { useState } from "react";
-
+import { scanImage } from "@/services/scanService";
 export default function ImageUpload() {
     const [image, setImage] = useState<File>();
 
@@ -26,8 +26,9 @@ export default function ImageUpload() {
             console.error(error);
             return;
         }
-    
+        
         console.log("Upload successful!");
+       
     }
 
     return (
