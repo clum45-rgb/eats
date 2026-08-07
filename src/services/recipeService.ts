@@ -43,18 +43,25 @@ export async function getRecipeMatches() {
 
   const matches = recipes.map((recipe) => {
     const ingredients = recipe.recipe_ingredients;
+    
+    const matched = ingredients.filter((ingredient: { ingredient_name: string }) =>
+        inventoryItems.includes(ingredient.ingredient_name.toLowerCase())
+    )
 
-    const matchedCount = ingredients.filter((ingredient: { ingredient_name: string }) =>
-      inventoryItems.includes(ingredient.ingredient_name.toLowerCase())
-    ).length;
+    const missing = ingredients.filter((ingredient: { ingredient_name: string }) =>
+        !inventoryItems.includes(ingredient.ingredient_name.toLowerCase())
+    )
 
-    const score = ingredients.length === 0 ? 0 : matchedCount / ingredients.length;
+    const score = matched.length / ingredients.length;
 
     return {
-      ...recipe,
-      score,
-    };
+        ...recipe,
+        matched,
+        missing,
+        score
+    }
   });
 
+    
   return matches.sort((a, b) => b.score - a.score);
 }
