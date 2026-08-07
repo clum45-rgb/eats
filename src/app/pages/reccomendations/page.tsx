@@ -2,6 +2,7 @@ import { redirect } from "next/navigation";
 import { getUser } from "@/app/actions/auth";
 import { getInventory } from "@/services/inventoryService";
 import { getRecipeMatches } from "@/services/recipeService";
+import AddToShoppingListButton from "@/components/shopping-list/AddToShoppingListBtn";
 
 export default async function RecommendationsPage() {
   const user = await getUser();
@@ -42,6 +43,8 @@ export default async function RecommendationsPage() {
             <div className="text-sm text-red-500">
               <h3 className="text-lg font-bold">Missing</h3>
               {match.missing.map((ingredient: { ingredient_name: string, quantity: number }) => ingredient.ingredient_name).join(", ")}
+              <AddToShoppingListButton ingredients={match.missing} />
+              
             </div>
             <p className="text-sm text-blue-500">Score: {match.score}</p>
           </div>
