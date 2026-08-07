@@ -1,13 +1,21 @@
+import { redirect } from "next/navigation";
 import { addIngredient, deleteIngredient, getIngredients } from "../../actions/inventory";
+import { getUser } from "../../actions/auth";
 
 export default async function InventoryPage() {
     const ingredients = await getIngredients();
+    const user = await getUser();
+
+    if (!user) {
+      redirect("/pages/signin");
+    }
+
   return (
     <main className="p-10">
       <h1 className="mb-4 text-3xl font-bold">
         Inventory
       </h1>
-
+      <p>Username: {user.email}</p>
       <form action={addIngredient}>
         <input name="name" placeholder="Eggs" />
 
