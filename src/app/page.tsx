@@ -13,6 +13,8 @@ export default function Home() {
 
       <Link href="/pages/recipes">Find Recipes</Link>
 
+      <Link href="/pages/reccomendations">View Reccomendations</Link>
+
       <Link href="/pages/signup">Signup</Link>
       
       <Link href="/pages/signin">Signin</Link>
