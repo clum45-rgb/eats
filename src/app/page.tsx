@@ -18,6 +18,8 @@ export default function Home() {
       <Link href="/pages/signup">Signup</Link>
       
       <Link href="/pages/signin">Signin</Link>
+
+      <Link href="/pages/shopping-list">View Shopping List</Link>
     </main>
   );
 }
