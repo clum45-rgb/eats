@@ -1,33 +1,20 @@
 "use server";
 
 import { createClient } from "@/lib/supabase/server";
+import { addIngredient } from "@/services/inventoryService";
 
-export async function addIngredient(formData: FormData) {
-  const name = formData.get("name");
-  const quantity = formData.get("quantity");
-  const unit = formData.get("unit");
+export async function addIngredientAction(
+  formData: FormData
+) {
+  const name = formData.get("name") as string;
+  const quantity = Number(formData.get("quantity"));
+  const unit = formData.get("unit") as string;
 
-  const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-
-  if (!user) {
-    return;
-  }
-
-  const { error } = await supabase.from("inventory_items").insert([
-    {
+  await addIngredient(
       name,
       quantity,
-      unit,
-      user_id: user.id,
-    },
-  ]);
-
-  if (error) {
-    console.error(error);
-  }
+      unit
+  );
 }
 
 export async function getIngredients() {

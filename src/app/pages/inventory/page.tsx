@@ -1,5 +1,5 @@
 import { redirect } from "next/navigation";
-import { addIngredient, deleteIngredient, getIngredients } from "../../actions/inventory";
+import { addIngredientAction, deleteIngredient, getIngredients } from "../../actions/inventory";
 import { getUser } from "../../actions/auth";
 
 export default async function InventoryPage() {
@@ -16,7 +16,7 @@ export default async function InventoryPage() {
         Inventory
       </h1>
       <p>Username: {user.email}</p>
-      <form action={addIngredient}>
+      <form action={addIngredientAction}>
         <input name="name" placeholder="Eggs" />
 
         <input
