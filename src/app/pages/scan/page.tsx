@@ -1,5 +1,6 @@
-import { testScan } from "@/app/actions/testScan";
+
 import ImageUpload from "@/components/scan/ImageUpload";
+import TestScan from "@/components/scan/TestScan";
 export default function ScanPage() {
     return (
       <div>
@@ -7,7 +8,8 @@ export default function ScanPage() {
 
         <h2> Upload an image to be scanned! </h2>
         <ImageUpload />
-        <button onClick={testScan}>Test Scan</button>
+        <TestScan />
+        
       </div>
     );
   }

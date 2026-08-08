@@ -1,7 +1,7 @@
 import { openai } from "@/lib/openai/openai";
 import { createClient } from "@/lib/supabase/server";
 
-type DetectedIngredient = {
+export type DetectedIngredient = {
   name: string;
   quantity: number;
   unit: string;
