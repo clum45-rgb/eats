@@ -123,4 +123,9 @@ Return every distinct visible food ingredient. Do not invent ingredients that ar
 
   // TODO
   console.log("Response: ", response.output_text);
+
+  const result = JSON.parse(response.output_text);
+
+  return result.ingredients as DetectedIngredient[];
 }
+
