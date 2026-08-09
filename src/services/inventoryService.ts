@@ -1,9 +1,9 @@
 import { createClient } from "@/lib/supabase/server";
-
+import { normalizeIngredient } from "@/services/ingredientService";
 export async function addIngredient(
     name: string,
-    quantity?: number,
-    unit?: string
+    quantity: number,
+    unit: string
 ) {
     const supabase = await createClient();
 
@@ -15,20 +15,43 @@ export async function addIngredient(
         throw new Error("User not authenticated.");
     }
 
-    const { error } = await supabase
+    const { data: existingItem, error: existingItemError } = await supabase
         .from("inventory_items")
-        .insert([
-            {
-                name,
-                quantity,
-                unit,
-                user_id: user.id,
-            },
-        ]);
+        .select("*")
+        .eq("name", normalizeIngredient(name))
+        .eq("user_id", user.id)
+        .maybeSingle();
 
-    if (error) {
-        throw error;
+    if (existingItemError) {
+        throw existingItemError;
     }
+
+    if (existingItem) {
+      const { error } = await supabase
+        .from("inventory_items")
+        .update({
+          quantity: existingItem.quantity + quantity,
+        })
+        .eq("id", existingItem.id);
+
+        if (error) {
+            throw error;
+        }
+        return
+    }
+
+    const { error: newItemError } = await supabase
+        .from("inventory_items")
+        .insert({
+            name: normalizeIngredient(name),
+            quantity,
+            unit,
+            user_id: user.id,
+        });
+        if (newItemError) {
+            throw newItemError; 
+        }
+     return;
 }
 
 export async function getInventory() {
