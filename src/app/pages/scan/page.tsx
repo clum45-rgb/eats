@@ -1,15 +1,16 @@
-
-import ImageUpload from "@/components/scan/ImageUpload";
 import ScanImage from "@/components/scan/ScanImage";
-export default function ScanPage() {
-    return (
-      <div>
-        <h1>Scan</h1>
+import { PageHeader, PageShell } from "@/components/ui/page-shell";
 
-        <h2> Upload an image to be scanned! </h2>
-      
+export default function ScanPage() {
+  return (
+    <PageShell>
+      <PageHeader
+        title="Scan"
+        description="Upload a photo of your fridge or pantry to detect ingredients."
+      />
+      <div className="animate-rise-delay-1">
         <ScanImage />
-        
       </div>
-    );
-  }
+    </PageShell>
+  );
+}

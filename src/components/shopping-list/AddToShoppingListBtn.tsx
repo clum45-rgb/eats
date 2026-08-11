@@ -1,7 +1,7 @@
 "use client";
 
 import { addToShoppingList } from "@/app/actions/shopping-list";
-
+import { Button } from "@/components/ui/button";
 
 type Ingredient = {
   ingredient_name: string;
@@ -14,7 +14,6 @@ type Props = {
 };
 
 export default async function AddToShoppingListButton({ ingredients }: Props) {
-    
   async function handleClick() {
     for (const ingredient of ingredients) {
       await addToShoppingList(ingredient.ingredient_name);
@@ -24,11 +23,8 @@ export default async function AddToShoppingListButton({ ingredients }: Props) {
   }
 
   return (
-    <button
-      onClick={handleClick}
-      className="rounded bg-black px-4 py-2 text-white"
-    >
-      Add to shopping list
-    </button>
+    <Button type="button" onClick={handleClick} variant="secondary">
+      Add missing to shopping list
+    </Button>
   );
 }
