@@ -1,8 +1,7 @@
 import {
-  getAliasInventoryNames,
+  getDirectInventoryNames,
   sumInventoryQuantity,
 } from "./ingredientMatching";
-import { normalizeIngredient } from "@/services/ingredientService";
 
 type InventoryItem = {
   name: string;
@@ -12,25 +11,23 @@ type InventoryItem = {
 type RecipeIngredientLike = {
   ingredient_name: string;
   quantity?: number | null;
+  /** When set by matching, preferred over recomputing from inventory. */
+  availableQuantity?: number;
 };
 
-/** How much of this recipe ingredient is available (exact + aliases pooled). */
+/**
+ * Direct name coverage only. Prefer availableQuantity from match results.
+ */
 export function getAvailableQuantity(
   recipeIngredientName: string,
   inventory: InventoryItem[]
 ): number {
   const inventoryNames = inventory.map((item) => item.name);
-  const recipe = normalizeIngredient(recipeIngredientName);
-
-  const exact = inventoryNames.filter(
-    (name) => normalizeIngredient(name) === recipe
-  );
-  const aliases = getAliasInventoryNames(
+  const directNames = getDirectInventoryNames(
     recipeIngredientName,
     inventoryNames
   );
-
-  return sumInventoryQuantity([...exact, ...aliases], inventory);
+  return sumInventoryQuantity(directNames, inventory);
 }
 
 /** e.g. "6/4 flour" — available / required name */
@@ -38,7 +35,10 @@ export function formatIngredientNeed(
   ingredient: RecipeIngredientLike,
   inventory: InventoryItem[]
 ): string {
-  const available = getAvailableQuantity(ingredient.ingredient_name, inventory);
+  const available =
+    typeof ingredient.availableQuantity === "number"
+      ? ingredient.availableQuantity
+      : getAvailableQuantity(ingredient.ingredient_name, inventory);
   const required = ingredient.quantity ?? 0;
   return `${available}/${required} ${ingredient.ingredient_name}`;
 }

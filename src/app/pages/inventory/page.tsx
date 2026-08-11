@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation";
 import {
   addIngredientAction,
+  clearInventory,
   deleteIngredient,
   getIngredients,
 } from "../../actions/inventory";
@@ -19,11 +20,21 @@ export default async function InventoryPage() {
 
   return (
     <PageShell>
-      <PageHeader
-        title="Inventory"
-        description="Everything currently in your kitchen."
-        meta={user.email}
-      />
+      <div className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+        <PageHeader
+          className="mb-0"
+          title="Inventory"
+          description="Everything currently in your kitchen."
+          meta={user.email}
+        />
+        {ingredients.length > 0 ? (
+          <form action={clearInventory} className="shrink-0 animate-rise">
+            <Button type="submit" variant="destructive" size="sm">
+              Clear all
+            </Button>
+          </form>
+        ) : null}
+      </div>
 
       <form
         action={addIngredientAction}

@@ -28,7 +28,7 @@ export async function getIngredients() {
   }
 
   const { data, error } = await supabase
-    .from("inventory_items")
+    .from("inventory_ingredients")
     .select("*")
     .eq("user_id", user.id);
 
@@ -42,7 +42,27 @@ export async function getIngredients() {
 
 export async function deleteIngredient(id: string) {
   const supabase = await createClient();
-  const { error } = await supabase.from("inventory_items").delete().eq("id", id);
+  const { error } = await supabase.from("inventory_ingredients").delete().eq("id", id);
+
+  if (error) {
+    console.error(error);
+  }
+}
+
+export async function clearInventory() {
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
+  if (!user) {
+    return;
+  }
+
+  const { error } = await supabase
+    .from("inventory_ingredients")
+    .delete()
+    .eq("user_id", user.id);
 
   if (error) {
     console.error(error);
@@ -57,7 +77,7 @@ export async function updateIngredient(
 ) {
   const supabase = await createClient();
   const { error } = await supabase
-    .from("inventory_items")
+    .from("inventory_ingredients")
     .update({ name, quantity, unit })
     .eq("id", id);
 

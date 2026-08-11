@@ -4,8 +4,9 @@ import { redirect } from "next/navigation";
 import PurchaseItemBtn from "@/components/shopping-list/PurchaseItemBtn";
 import { PageHeader, PageShell } from "@/components/ui/page-shell";
 import Link from "next/link";
-import { buttonVariants } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import { clearShoppingList } from "@/app/actions/shopping-list";
 
 export default async function ShoppingListPage() {
   const user = await getUser();
@@ -17,11 +18,21 @@ export default async function ShoppingListPage() {
 
   return (
     <PageShell>
-      <PageHeader
-        title="Shopping list"
-        description="Ingredients to pick up for recipes you want to make."
-        meta={user.email}
-      />
+      <div className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+        <PageHeader
+          className="mb-0"
+          title="Shopping list"
+          description="Ingredients to pick up for recipes you want to make."
+          meta={user.email}
+        />
+        {shoppingList.length > 0 ? (
+          <form action={clearShoppingList} className="shrink-0 animate-rise">
+            <Button type="submit" variant="destructive" size="sm">
+              Clear all
+            </Button>
+          </form>
+        ) : null}
+      </div>
 
       {shoppingList.length === 0 ? (
         <div className="animate-rise-delay-1 rounded-2xl border border-dashed border-border/80 bg-card/40 px-5 py-12 text-center">

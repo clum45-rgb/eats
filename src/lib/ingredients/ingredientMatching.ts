@@ -1,9 +1,10 @@
 import { ingredientAliases } from "./ingredientAliases";
 import { normalizeIngredient } from "@/services/ingredientService";
+import { findSimilarIngredients } from "@/services/ingredientVectorService";
 
 export type IngredientMatch = {
   type: "exact" | "maybe" | "missing";
-  /** Inventory item names that cover this recipe ingredient (exact and/or aliases). */
+  /** Inventory item names that count toward have/need for this match. */
   inventoryItems: string[];
 };
 
@@ -11,6 +12,22 @@ type InventoryItem = {
   name: string;
   quantity: number;
 };
+
+type SimilarRow = {
+  ingredient_name?: string;
+};
+
+function dedupeNames(names: string[]): string[] {
+  const seen = new Set<string>();
+  const result: string[] = [];
+  for (const name of names) {
+    const key = normalizeIngredient(name);
+    if (seen.has(key)) continue;
+    seen.add(key);
+    result.push(name);
+  }
+  return result;
+}
 
 /** Inventory names that can stand in for a recipe ingredient via aliases. */
 export function getAliasInventoryNames(
@@ -38,74 +55,104 @@ export function getAliasInventoryNames(
   return aliases;
 }
 
+/** Direct name matches only (not aliases). */
+export function getDirectInventoryNames(
+  recipeIngredient: string,
+  inventoryIngredients: string[]
+): string[] {
+  const recipe = normalizeIngredient(recipeIngredient);
+  return inventoryIngredients.filter(
+    (inv) => normalizeIngredient(inv) === recipe
+  );
+}
+
 /**
  * Match a recipe ingredient against inventory.
  *
- * - Enough exact alone (e.g. 2/2 eggs) → exact, even if aliases also exist
- * - Exact present but short, plus aliases → maybe (pooled qty)
- * - Aliases only → maybe
- * - Exact only but short → exact (caller decides matched vs missing by qty)
- * - Nothing → missing
+ * - Direct name only → exact (when qty covers need)
+ * - Aliases + vector similars are substitutes → maybe when they help cover need
+ * - 2 substitutes covering need → maybe 2/2 (not exact)
+ * - Otherwise missing
  */
-export function matchIngredient(
+export async function matchIngredient(
   recipeIngredient: string,
   inventory: InventoryItem[],
   requiredQuantity: number
-): IngredientMatch {
-  const recipe = normalizeIngredient(recipeIngredient);
+): Promise<IngredientMatch> {
   const inventoryNames = inventory.map((item) => item.name);
+  const required = Math.max(requiredQuantity, 0);
 
-  const exactName = inventoryNames.find(
-    (inv) => normalizeIngredient(inv) === recipe
+  const directNames = getDirectInventoryNames(
+    recipeIngredient,
+    inventoryNames
+  );
+  const directQuantity = sumInventoryQuantity(directNames, inventory);
+
+  // Enough of the literal ingredient → exact (do not count substitutes)
+  if (directQuantity > 0 && directQuantity >= required) {
+    return {
+      type: "exact",
+      inventoryItems: directNames,
+    };
+  }
+
+  const directKeys = new Set(
+    directNames.map((name) => normalizeIngredient(name))
   );
 
   const aliasNames = getAliasInventoryNames(
     recipeIngredient,
     inventoryNames
-  );
+  ).filter((name) => !directKeys.has(normalizeIngredient(name)));
 
-  const exactQuantity = exactName
-    ? sumInventoryQuantity([exactName], inventory)
-    : 0;
+  let similarNames: string[] = [];
+  try {
+    const similar = (await findSimilarIngredients(
+      recipeIngredient
+    )) as SimilarRow[] | null;
 
-  const required = Math.max(requiredQuantity, 0);
-  const exactCoversNeed = exactQuantity > 0 && exactQuantity >= required;
+    const seen = new Set<string>(
+      aliasNames.map((name) => normalizeIngredient(name))
+    );
 
-  // Enough exact on its own → matched path (still pool aliases for display qty)
-  if (exactCoversNeed) {
-    return {
-      type: "exact",
-      inventoryItems: exactName
-        ? [exactName, ...aliasNames]
-        : aliasNames,
-    };
+    for (const row of similar ?? []) {
+      const name = row.ingredient_name?.trim();
+      if (!name) continue;
+
+      const key = normalizeIngredient(name);
+      if (directKeys.has(key) || seen.has(key)) continue;
+
+      const inInventory = inventoryNames.find(
+        (inv) => normalizeIngredient(inv) === key
+      );
+      if (!inInventory) continue;
+
+      seen.add(key);
+      similarNames.push(inInventory);
+    }
+  } catch (error) {
+    console.error("findSimilarIngredients failed:", error);
+    similarNames = [];
   }
 
-  // Exact exists but not enough, aliases can help → maybe with pool
-  if (exactName && aliasNames.length > 0) {
+  const substituteNames = dedupeNames([...aliasNames, ...similarNames]);
+  const substituteQuantity = sumInventoryQuantity(substituteNames, inventory);
+  const pooledQuantity = directQuantity + substituteQuantity;
+  const pooledNames = dedupeNames([...directNames, ...substituteNames]);
+
+  // Substitutes present and pooled qty covers need → maybe
+  // (e.g. 2 brown eggs for "egg", or 1 cheddar + 1 swiss for "cheese")
+  if (substituteNames.length > 0 && pooledQuantity >= required) {
     return {
       type: "maybe",
-      inventoryItems: [exactName, ...aliasNames],
+      inventoryItems: pooledNames,
     };
   }
 
-  if (exactName) {
-    return {
-      type: "exact",
-      inventoryItems: [exactName],
-    };
-  }
-
-  if (aliasNames.length > 0) {
-    return {
-      type: "maybe",
-      inventoryItems: aliasNames,
-    };
-  }
-
+  // Still short → missing
   return {
     type: "missing",
-    inventoryItems: [],
+    inventoryItems: pooledNames,
   };
 }
 

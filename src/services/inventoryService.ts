@@ -18,7 +18,7 @@ export async function addIngredient(
       quantity = 1;
     }
     const { data: existingItem, error: existingItemError } = await supabase
-        .from("inventory_items")
+        .from("inventory_ingredients")
         .select("*")
         .eq("name", normalizeIngredient(name))
         .eq("user_id", user.id)
@@ -30,7 +30,7 @@ export async function addIngredient(
 
     if (existingItem) {
       const { error } = await supabase
-        .from("inventory_items")
+        .from("inventory_ingredients")
         .update({
           quantity: existingItem.quantity + quantity,
         })
@@ -43,7 +43,7 @@ export async function addIngredient(
     }
 
     const { error: newItemError } = await supabase
-        .from("inventory_items")
+        .from("inventory_ingredients")
         .insert({
             name: normalizeIngredient(name),
             quantity,
@@ -68,7 +68,7 @@ export async function getInventory() {
   }
 
   const { data, error } = await supabase
-    .from("inventory_items")
+    .from("inventory_ingredients")
     .select("*")
     .eq("user_id", user.id);
 

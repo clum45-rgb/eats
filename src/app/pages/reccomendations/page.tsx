@@ -9,6 +9,7 @@ import { formatIngredientNeed } from "@/lib/ingredients/formatIngredientNeed";
 type MatchIngredient = {
   ingredient_name: string;
   quantity?: number | null;
+  availableQuantity?: number;
 };
 
 function IngredientNeedList({
