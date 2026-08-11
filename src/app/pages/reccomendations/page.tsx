@@ -4,6 +4,41 @@ import { getInventory } from "@/services/inventoryService";
 import { getRecipeMatches } from "@/services/recipeService";
 import AddToShoppingListButton from "@/components/shopping-list/AddToShoppingListBtn";
 import { PageHeader, PageShell } from "@/components/ui/page-shell";
+import { formatIngredientNeed } from "@/lib/ingredients/formatIngredientNeed";
+
+type MatchIngredient = {
+  ingredient_name: string;
+  quantity?: number | null;
+};
+
+function IngredientNeedList({
+  ingredients,
+  inventory,
+  emptyClassName,
+  itemClassName,
+}: {
+  ingredients: MatchIngredient[];
+  inventory: { name: string; quantity: number }[];
+  emptyClassName: string;
+  itemClassName: string;
+}) {
+  if (ingredients.length === 0) {
+    return <p className={emptyClassName}>—</p>;
+  }
+
+  return (
+    <ul className="mt-1 space-y-1">
+      {ingredients.map((ingredient, index) => (
+        <li
+          key={`${ingredient.ingredient_name}-${index}`}
+          className={itemClassName}
+        >
+          {formatIngredientNeed(ingredient, inventory)}
+        </li>
+      ))}
+    </ul>
+  );
+}
 
 export default async function RecommendationsPage() {
   const user = await getUser();
@@ -19,7 +54,7 @@ export default async function RecommendationsPage() {
     <PageShell>
       <PageHeader
         title="Matches"
-        description="Recipes ranked by how well they fit what is in your kitchen."
+        description="Recipes ranked by how well they fit what is in your kitchen. Amounts show have / need."
         meta={user.email}
       />
 
@@ -33,14 +68,16 @@ export default async function RecommendationsPage() {
           </p>
         ) : (
           <div className="flex flex-wrap gap-2">
-            {inventory.map((item: { name: string; id?: number }, index: number) => (
-              <span
-                key={item.id ?? `${item.name}-${index}`}
-                className="rounded-lg bg-secondary px-2.5 py-1 text-sm text-secondary-foreground"
-              >
-                {item.name}
-              </span>
-            ))}
+            {inventory.map(
+              (item: { name: string; quantity: number; id?: number }, index: number) => (
+                <span
+                  key={item.id ?? `${item.name}-${index}`}
+                  className="rounded-lg bg-secondary px-2.5 py-1 text-sm text-secondary-foreground"
+                >
+                  {item.quantity} {item.name}
+                </span>
+              )
+            )}
           </div>
         )}
       </section>
@@ -81,46 +118,34 @@ export default async function RecommendationsPage() {
                   <p className="text-xs font-medium uppercase tracking-wide text-match-foreground/80">
                     Matched
                   </p>
-                  <p className="mt-1 text-sm text-match-foreground">
-                    {match.matched.length
-                      ? match.matched
-                          .map(
-                            (ingredient: { ingredient_name: string }) =>
-                              ingredient.ingredient_name
-                          )
-                          .join(", ")
-                      : "—"}
-                  </p>
+                  <IngredientNeedList
+                    ingredients={match.matched}
+                    inventory={inventory}
+                    emptyClassName="mt-1 text-sm text-match-foreground"
+                    itemClassName="text-sm text-match-foreground"
+                  />
                 </div>
                 <div className="rounded-xl bg-maybe px-3 py-2.5">
                   <p className="text-xs font-medium uppercase tracking-wide text-maybe-foreground/80">
                     Maybe
                   </p>
-                  <p className="mt-1 text-sm text-maybe-foreground">
-                    {match.maybe.length
-                      ? match.maybe
-                          .map(
-                            (ingredient: { ingredient_name: string }) =>
-                              ingredient.ingredient_name
-                          )
-                          .join(", ")
-                      : "—"}
-                  </p>
+                  <IngredientNeedList
+                    ingredients={match.maybe}
+                    inventory={inventory}
+                    emptyClassName="mt-1 text-sm text-maybe-foreground"
+                    itemClassName="text-sm text-maybe-foreground"
+                  />
                 </div>
                 <div className="rounded-xl bg-missing px-3 py-2.5">
                   <p className="text-xs font-medium uppercase tracking-wide text-missing-foreground/80">
                     Missing
                   </p>
-                  <p className="mt-1 text-sm text-missing-foreground">
-                    {match.missing.length
-                      ? match.missing
-                          .map(
-                            (ingredient: { ingredient_name: string }) =>
-                              ingredient.ingredient_name
-                          )
-                          .join(", ")
-                      : "—"}
-                  </p>
+                  <IngredientNeedList
+                    ingredients={match.missing}
+                    inventory={inventory}
+                    emptyClassName="mt-1 text-sm text-missing-foreground"
+                    itemClassName="text-sm text-missing-foreground"
+                  />
                 </div>
               </div>
 

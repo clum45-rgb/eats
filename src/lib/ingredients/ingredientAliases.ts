@@ -14,4 +14,18 @@ export const ingredientAliases: Record<string, string[]> = {
     "orange bell pepper": ["bell pepper"],
 
     "brown eggs": ["eggs"],
+    "american cheese": ["cheese"],
+    "cheddar cheese": ["cheese"],
+    "mozzarella cheese": ["cheese"],
+    "parmesan cheese": ["cheese"],
+    "provolone cheese": ["cheese"],
+    "ricotta cheese": ["cheese"],
+    "swiss cheese": ["cheese"],
+    "american cheese": ["cheese"],
+    "cheddar cheese": ["cheese"],
+    "mozzarella cheese": ["cheese"],
+    "parmesan cheese": ["cheese"],
+    "provolone cheese": ["cheese"],
+    "ricotta cheese": ["cheese"],
+    "swiss cheese": ["cheese"],
 };

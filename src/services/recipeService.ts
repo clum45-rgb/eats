@@ -1,7 +1,19 @@
 import { createClient } from "@/lib/supabase/server";
 import { getInventory } from "./inventoryService";
-import { normalizeIngredient } from "./ingredientService";
-import { matchIngredient } from "@/lib/ingredients/ingredientMatching";
+import {
+  matchIngredient,
+  sumInventoryQuantity,
+} from "@/lib/ingredients/ingredientMatching";
+
+const MAYBE_SCORE_MULTIPLIER = 0.85;
+
+function getQuantityRatio(required: number, available: number) {
+  if (required <= 0) {
+    return 1;
+  }
+
+  return Math.min(available / required, 1);
+}
 
 // get all recipes
 export async function getRecipes() {
@@ -41,8 +53,6 @@ export async function getRecipeMatches() {
   const inventory = await getInventory();
   const recipes = await getRecipes();
 
-  const inventoryNames = inventory.map((item) => item.name);
-
   const matches = recipes.map((recipe) => {
     const ingredients = recipe.recipe_ingredients;
 
@@ -50,29 +60,61 @@ export async function getRecipeMatches() {
     const maybe: typeof ingredients = [];
     const missing: typeof ingredients = [];
 
+    let totalScore = 0;
+
     for (const ingredient of ingredients) {
-      const type = matchIngredient(ingredient.ingredient_name, inventoryNames);
+      const match = matchIngredient(
+        ingredient.ingredient_name,
+        inventory,
+        ingredient.quantity
+      );
 
-      if (type === "exact") {
-        const invItem = inventory.find(
-          (item) =>
-            normalizeIngredient(item.name) ===
-            normalizeIngredient(ingredient.ingredient_name)
-        );
+      const available = sumInventoryQuantity(
+        match.inventoryItems,
+        inventory
+      );
 
-        if (invItem && ingredient.quantity <= invItem.quantity) {
+      const quantityRatio = getQuantityRatio(
+        ingredient.quantity,
+        available
+      );
+
+      // -------------------------
+      // EXACT MATCH
+      // (enough exact alone, or exact-only inventory)
+      // -------------------------
+      if (match.type === "exact") {
+        // 0–1: full cover scores 1 even if pooled display is 3/2
+        totalScore += quantityRatio;
+
+        if (quantityRatio >= 1) {
           matched.push(ingredient);
         } else {
           missing.push(ingredient);
         }
-      } else if (type === "maybe") {
+      }
+
+      // -------------------------
+      // MAYBE MATCH
+      // (aliases only, or exact short + aliases pooled)
+      // -------------------------
+      else if (match.type === "maybe") {
+        // 0–1 scaled: full maybe cover → 0.85
+        totalScore += quantityRatio * MAYBE_SCORE_MULTIPLIER;
+
         maybe.push(ingredient);
-      } else {
+      }
+
+      // -------------------------
+      // MISSING
+      // -------------------------
+      else {
         missing.push(ingredient);
       }
     }
 
-    const score = matched.length / ingredients.length;
+    const score =
+      ingredients.length > 0 ? totalScore / ingredients.length : 0;
 
     return {
       ...recipe,
