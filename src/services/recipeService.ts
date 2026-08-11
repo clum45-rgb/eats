@@ -1,6 +1,8 @@
 import { createClient } from "@/lib/supabase/server";
 import { getInventory } from "./inventoryService";
 import { normalizeIngredient } from "./ingredientService";
+import { matchIngredient } from "@/lib/ingredients/ingredientMatching";
+
 // get all recipes
 export async function getRecipes() {
   const supabase = await createClient();
@@ -39,32 +41,47 @@ export async function getRecipeMatches() {
   const inventory = await getInventory();
   const recipes = await getRecipes();
 
-  const inventoryItems = inventory.map((item) => normalizeIngredient(item.name));
+  const inventoryNames = inventory.map((item) => item.name);
 
   const matches = recipes.map((recipe) => {
     const ingredients = recipe.recipe_ingredients;
-    
-    const matched = ingredients.filter((ingredient: { ingredient_name: string, quantity: number }) =>
-        inventoryItems.includes(normalizeIngredient(ingredient.ingredient_name)) && ingredient.quantity <= inventory.find((item) => 
-            normalizeIngredient(item.name) === normalizeIngredient(ingredient.ingredient_name))?.quantity
-    )
 
-    const missing = ingredients.filter((ingredient: { ingredient_name: string, quantity: number }) =>
-        !inventoryItems.includes(normalizeIngredient(ingredient.ingredient_name))
-        || ingredient.quantity > inventory.find((item) => 
-            normalizeIngredient(item.name) === normalizeIngredient(ingredient.ingredient_name))?.quantity
-    )
+    const matched: typeof ingredients = [];
+    const maybe: typeof ingredients = [];
+    const missing: typeof ingredients = [];
+
+    for (const ingredient of ingredients) {
+      const type = matchIngredient(ingredient.ingredient_name, inventoryNames);
+
+      if (type === "exact") {
+        const invItem = inventory.find(
+          (item) =>
+            normalizeIngredient(item.name) ===
+            normalizeIngredient(ingredient.ingredient_name)
+        );
+
+        if (invItem && ingredient.quantity <= invItem.quantity) {
+          matched.push(ingredient);
+        } else {
+          missing.push(ingredient);
+        }
+      } else if (type === "maybe") {
+        maybe.push(ingredient);
+      } else {
+        missing.push(ingredient);
+      }
+    }
 
     const score = matched.length / ingredients.length;
 
     return {
-        ...recipe,
-        matched,
-        missing,
-        score
-    }
+      ...recipe,
+      matched,
+      maybe,
+      missing,
+      score,
+    };
   });
 
-    
   return matches.sort((a, b) => b.score - a.score);
 }
