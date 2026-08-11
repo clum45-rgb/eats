@@ -14,7 +14,9 @@ export async function addIngredient(
     if (!user) {
         throw new Error("User not authenticated.");
     }
-
+    if (quantity === 0 || quantity === null) {
+      quantity = 1;
+    }
     const { data: existingItem, error: existingItemError } = await supabase
         .from("inventory_items")
         .select("*")

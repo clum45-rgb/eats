@@ -14,7 +14,9 @@ export async function getShoppingList() {
   const { data, error } = await supabase
     .from("shopping_items")
     .select("*")
-    .eq("user_id", user.id);
+    .eq("user_id", user.id)
+    .eq("purchased", false);
+
 
   if (error) {
     console.error(error);

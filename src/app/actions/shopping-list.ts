@@ -1,7 +1,7 @@
 "use server";
 
 import { createClient } from "@/lib/supabase/server";
-
+import {addIngredient} from "@/services/inventoryService";
 export async function addToShoppingList(ingredient: string) {
   const supabase = await createClient();
   const {
@@ -76,12 +76,6 @@ export async function purchaseIngredient(id: number) {
   const quantity = item.quantity;
   const unit = item.unit;
 
-  await supabase.from("inventory_items").insert({
-    name: ingredientName,
-    quantity: quantity,
-    unit: unit,
-    user_id: user.id,
-  });
-
+  await addIngredient(ingredientName, quantity, unit);
 
 }
