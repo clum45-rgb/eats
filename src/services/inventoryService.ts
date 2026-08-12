@@ -1,5 +1,6 @@
 import { createClient } from "@/lib/supabase/server";
 import { normalizeIngredient } from "@/services/ingredientService";
+import { createEmbedding } from "@/services/embeddingService";
 export async function addIngredient(
     name: string,
     quantity: number,
@@ -42,13 +43,17 @@ export async function addIngredient(
         return
     }
 
+    const normalizedName = normalizeIngredient(name);
+    const embedding = await createEmbedding(normalizedName);
+
     const { error: newItemError } = await supabase
         .from("inventory_ingredients")
         .insert({
-            name: normalizeIngredient(name),
+            name: normalizedName,
             quantity,
             unit,
             user_id: user.id,
+            embedding,
         });
         if (newItemError) {
             throw newItemError; 
