@@ -5,6 +5,7 @@ import { getRecipeMatches } from "@/services/recipeService";
 import AddToShoppingListButton from "@/components/shopping-list/AddToShoppingListBtn";
 import { PageHeader, PageShell } from "@/components/ui/page-shell";
 import { formatIngredientNeed } from "@/lib/ingredients/formatIngredientNeed";
+import Link from "next/link";
 
 type MatchIngredient = {
   ingredient_name: string;
@@ -101,7 +102,12 @@ export default async function RecommendationsPage() {
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div className="min-w-0">
                   <h3 className="font-display text-xl font-semibold tracking-tight">
-                    {match.name}
+                    <Link
+                      href={`/pages/recipes/${match.id}`}
+                      className="hover:underline"
+                    >
+                      {match.name}
+                    </Link>
                   </h3>
                   {match.description ? (
                     <p className="mt-1 text-sm text-muted-foreground">
@@ -151,10 +157,25 @@ export default async function RecommendationsPage() {
               </div>
 
               {match.missing.length > 0 ? (
-                <div className="mt-4">
+                <div className="mt-4 flex flex-wrap items-center gap-3">
                   <AddToShoppingListButton ingredients={match.missing} />
+                  <Link
+                    href={`/pages/recipes/${match.id}`}
+                    className="text-sm font-medium text-primary hover:underline"
+                  >
+                    View recipe
+                  </Link>
                 </div>
-              ) : null}
+              ) : (
+                <div className="mt-4">
+                  <Link
+                    href={`/pages/recipes/${match.id}`}
+                    className="text-sm font-medium text-primary hover:underline"
+                  >
+                    View recipe
+                  </Link>
+                </div>
+              )}
             </article>
           ))
         )}

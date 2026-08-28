@@ -7,6 +7,8 @@ import {
 
 const MAYBE_SCORE_MULTIPLIER = 0.85;
 
+const RECIPE_SELECT = "*, recipe_ingredients (*)";
+
 function getQuantityRatio(required: number, available: number) {
   if (required <= 0) {
     return 1;
@@ -15,13 +17,13 @@ function getQuantityRatio(required: number, available: number) {
   return Math.min(available / required, 1);
 }
 
-// get all recipes
 export async function getRecipes() {
   const supabase = await createClient();
 
   const { data, error } = await supabase
     .from("recipes")
-    .select("*, recipe_ingredients (*)");
+    .select(RECIPE_SELECT)
+    .order("name");
 
   if (error) {
     console.error(error);
@@ -31,13 +33,12 @@ export async function getRecipes() {
   return data ?? [];
 }
 
-// get a recipe by name
 export async function getRecipe(name: string) {
   const supabase = await createClient();
 
   const { data, error } = await supabase
     .from("recipes")
-    .select("*, recipe_ingredients (*)")
+    .select(RECIPE_SELECT)
     .eq("name", name);
 
   if (error) {
@@ -48,7 +49,23 @@ export async function getRecipe(name: string) {
   return data;
 }
 
-// ---- MATCHING RECIPES ----
+export async function getRecipeById(id: string) {
+  const supabase = await createClient();
+
+  const { data, error } = await supabase
+    .from("recipes")
+    .select(RECIPE_SELECT)
+    .eq("id", id)
+    .maybeSingle();
+
+  if (error) {
+    console.error(error);
+    return null;
+  }
+
+  return data;
+}
+
 export async function getRecipeMatches() {
   const inventory = await getInventory();
   const recipes = await getRecipes();
