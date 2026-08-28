@@ -1,8 +1,12 @@
 import { createClient } from "@/lib/supabase/server";
 import { getInventory } from "./inventoryService";
+import { normalizeIngredient } from "./ingredientService";
+import { findSimilarIngredients } from "./ingredientVectorService";
 import {
   matchIngredient,
   sumInventoryQuantity,
+  type SimilarLookup,
+  type SimilarRow,
 } from "@/lib/ingredients/ingredientMatching";
 
 const MAYBE_SCORE_MULTIPLIER = 0.85;
@@ -15,6 +19,28 @@ function getQuantityRatio(required: number, available: number) {
   }
 
   return Math.min(available / required, 1);
+}
+
+function cachedSimilarLookup(): SimilarLookup {
+  const cache = new Map<string, Promise<SimilarRow[] | null>>();
+
+  return (recipeIngredient: string) => {
+    const key = normalizeIngredient(recipeIngredient);
+    const existing = cache.get(key);
+    if (existing) {
+      return existing;
+    }
+
+    const pending = findSimilarIngredients(recipeIngredient)
+      .then((rows) => (rows ?? []) as SimilarRow[])
+      .catch((error) => {
+        console.error("findSimilarIngredients failed:", error);
+        return [] as SimilarRow[];
+      });
+
+    cache.set(key, pending);
+    return pending;
+  };
 }
 
 export async function getRecipes() {
@@ -69,10 +95,11 @@ export async function getRecipeById(id: string) {
 export async function getRecipeMatches() {
   const inventory = await getInventory();
   const recipes = await getRecipes();
+  const similarLookup = cachedSimilarLookup();
 
   const matches = await Promise.all(
     recipes.map(async (recipe) => {
-      const ingredients = recipe.recipe_ingredients;
+      const ingredients = recipe.recipe_ingredients ?? [];
 
       const matched: typeof ingredients = [];
       const maybe: typeof ingredients = [];
@@ -84,7 +111,8 @@ export async function getRecipeMatches() {
         const match = await matchIngredient(
           ingredient.ingredient_name,
           inventory,
-          ingredient.quantity
+          ingredient.quantity,
+          similarLookup
         );
 
         const available = sumInventoryQuantity(

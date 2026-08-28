@@ -13,9 +13,13 @@ type InventoryItem = {
   quantity: number;
 };
 
-type SimilarRow = {
+export type SimilarRow = {
   ingredient_name?: string;
 };
+
+export type SimilarLookup = (
+  recipeIngredient: string
+) => Promise<SimilarRow[] | null>;
 
 function dedupeNames(names: string[]): string[] {
   const seen = new Set<string>();
@@ -77,8 +81,13 @@ export function getDirectInventoryNames(
 export async function matchIngredient(
   recipeIngredient: string,
   inventory: InventoryItem[],
-  requiredQuantity: number
+  requiredQuantity: number,
+  similarLookup: SimilarLookup = findSimilarIngredients
 ): Promise<IngredientMatch> {
+  if (inventory.length === 0) {
+    return { type: "missing", inventoryItems: [] };
+  }
+
   const inventoryNames = inventory.map((item) => item.name);
   const required = Math.max(requiredQuantity, 0);
 
@@ -107,7 +116,7 @@ export async function matchIngredient(
 
   let similarNames: string[] = [];
   try {
-    const similar = (await findSimilarIngredients(
+    const similar = (await similarLookup(
       recipeIngredient
     )) as SimilarRow[] | null;
 
